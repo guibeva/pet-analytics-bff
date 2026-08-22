@@ -1,0 +1,96 @@
+[
+  {
+    "customerId": "cust-001",
+    "name": "Marina",
+    "pets": [
+      {
+        "id": "pet-001",
+        "name": "Rex",
+        "species": "dog",
+        "breed": "Labrador",
+        "ageMonths": 14,
+        "weightKg": 28.5,
+        "healthNotes": []
+      }
+    ],
+    "lastPurchases": [
+      { "productId": "racao-filhote-medio-porte", "purchasedAt": "2026-06-10", "quantity": 1 }
+    ],
+    "browsingSignals": [
+      { "type": "viewed_category", "value": "brinquedo", "weight": 0.8 },
+      { "type": "searched", "value": "mordedor resistente", "weight": 0.9 }
+    ]
+  },
+  {
+    "customerId": "cust-002",
+    "name": "João",
+    "pets": [
+      {
+        "id": "pet-002",
+        "name": "Mimi",
+        "species": "cat",
+        "breed": "SRD",
+        "ageMonths": 96,
+        "weightKg": 4.2,
+        "healthNotes": ["articulacao_sensivel"]
+      }
+    ],
+    "lastPurchases": [
+      { "productId": "racao-senior-gato", "purchasedAt": "2026-05-02", "quantity": 2 },
+      { "productId": "areia-higienica-premium", "purchasedAt": "2026-07-15", "quantity": 1 }
+    ],
+    "browsingSignals": [
+      { "type": "viewed_category", "value": "suplemento", "weight": 0.7 }
+    ]
+  },
+  {
+    "customerId": "cust-003",
+    "name": "Carla",
+    "pets": [
+      {
+        "id": "pet-003",
+        "name": "Thor",
+        "species": "dog",
+        "breed": "Bulldog Francês",
+        "ageMonths": 3,
+        "weightKg": 4.0,
+        "healthNotes": []
+      },
+      {
+        "id": "pet-004",
+        "name": "Luna",
+        "species": "cat",
+        "breed": "Siamês",
+        "ageMonths": 30,
+        "weightKg": 3.8,
+        "healthNotes": []
+      }
+    ],
+    "lastPurchases": [],
+    "browsingSignals": [
+      { "type": "viewed_category", "value": "racao", "weight": 0.6 },
+      { "type": "abandoned_cart", "value": "brinquedo-interativo-gato", "weight": 1.0 }
+    ]
+  },
+  {
+    "customerId": "cust-004",
+    "name": "Pedro",
+    "pets": [
+      {
+        "id": "pet-005",
+        "name": "Bidu",
+        "species": "dog",
+        "breed": "Poodle",
+        "ageMonths": 108,
+        "weightKg": 6.5,
+        "healthNotes": ["articulacao_sensivel", "dente_sensivel"]
+      }
+    ],
+    "lastPurchases": [
+      { "productId": "racao-adulto-porte-pequeno", "purchasedAt": "2026-04-20", "quantity": 1 }
+    ],
+    "browsingSignals": [
+      { "type": "searched", "value": "suplemento articulação cachorro idoso", "weight": 1.0 }
+    ]
+  }
+]

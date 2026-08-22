@@ -1,0 +1,744 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PetIQ — tela montada por um agente de IA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,900&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#EFEDE2;
+    --paper-deep:#E3E0D0;
+    --ink:#1E2E22;
+    --ink-soft:#4B5A4F;
+    --azul:#1E5FBF;
+    --azul-deep:#122A57;
+    --marigold:#E2A33B;
+    --brick:#B14A2E;
+    --mist:#C9D3C6;
+    --line: rgba(30,46,34,0.14);
+    --radius: 20px;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:
+      radial-gradient(circle at 12% 8%, rgba(30,95,191,0.09), transparent 40%),
+      radial-gradient(circle at 88% 92%, rgba(226,163,59,0.10), transparent 45%),
+      var(--paper);
+    color:var(--ink);
+    font-family:'Inter', sans-serif;
+    min-height:100vh;
+  }
+  .mono{font-family:'IBM Plex Mono', monospace;}
+  .display{font-family:'Fraunces', serif;}
+
+  /* ---------- Top bar ---------- */
+  .topbar{
+    max-width:1100px;
+    margin:0 auto;
+    padding:28px 24px 8px;
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:24px;
+    flex-wrap:wrap;
+  }
+  .brand{display:flex; align-items:center; gap:12px;}
+  .brand-mark{
+    width:40px;height:40px;border-radius:11px;
+    background:var(--azul-deep);
+    display:flex;align-items:center;justify-content:center;
+    flex-shrink:0;
+  }
+  .brand-mark svg{width:22px;height:22px;}
+  .brand-name{font-family:'Fraunces', serif; font-weight:700; font-size:1.3rem; letter-spacing:-0.01em;}
+  .brand-sub{font-size:0.78rem; color:var(--ink-soft); margin-top:2px; max-width:360px; line-height:1.4;}
+  .repo-link{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:0.72rem;
+    text-decoration:none;
+    color:var(--azul-deep);
+    border:1px solid var(--line);
+    padding:8px 14px;
+    border-radius:100px;
+    background:#fff;
+    white-space:nowrap;
+    transition:transform .15s ease, border-color .15s ease;
+  }
+  .repo-link:hover{border-color:var(--azul); transform:translateY(-1px);}
+
+  /* ---------- Layout: sidebar + phone ---------- */
+  .stage{
+    max-width:1100px;
+    margin:0 auto;
+    padding:28px 24px 80px;
+    display:grid;
+    grid-template-columns:300px minmax(0,1fr);
+    gap:36px;
+    align-items:start;
+  }
+  @media (max-width: 860px){
+    .stage{grid-template-columns:1fr; }
+  }
+
+  /* ---------- Controls panel ---------- */
+  .panel{
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:20px;
+    position:sticky;
+    top:24px;
+  }
+  @media (max-width: 860px){ .panel{position:static;} }
+  .panel h2{
+    font-family:'IBM Plex Mono', monospace;
+    text-transform:uppercase;
+    font-size:0.68rem;
+    letter-spacing:.12em;
+    color:var(--ink-soft);
+    margin:0 0 12px;
+  }
+  .profile-list{display:flex; flex-direction:column; gap:8px; margin-bottom:22px;}
+  .profile-btn{
+    display:flex; align-items:center; gap:12px;
+    text-align:left;
+    border:1px solid transparent;
+    background:var(--paper);
+    border-radius:14px;
+    padding:10px 12px;
+    cursor:pointer;
+    font-family:'Inter', sans-serif;
+    transition:background .15s ease, border-color .15s ease, transform .15s ease;
+  }
+  .profile-btn:hover{transform:translateX(2px);}
+  .profile-btn .emoji{font-size:1.4rem; width:34px; height:34px; display:flex; align-items:center; justify-content:center; background:#fff; border-radius:10px; flex-shrink:0;}
+  .profile-btn .who{display:flex; flex-direction:column; line-height:1.25;}
+  .profile-btn .who b{font-size:0.88rem;}
+  .profile-btn .who span{font-size:0.74rem; color:var(--ink-soft);}
+  .profile-btn.active{background:var(--azul-deep); border-color:var(--azul-deep);}
+  .profile-btn.active .who b, .profile-btn.active .who span{color:#fff;}
+  .profile-btn.active .who span{color:rgba(255,255,255,0.72);}
+
+  .mode-toggle{display:flex; gap:6px; margin-bottom:10px;}
+  .mode-btn{
+    flex:1;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:0.68rem;
+    padding:8px 6px;
+    border-radius:100px;
+    border:1px solid var(--line);
+    background:var(--paper);
+    cursor:pointer;
+    color:var(--ink-soft);
+  }
+  .mode-btn.active{background:var(--ink); color:#fff; border-color:var(--ink);}
+  .api-row{display:none; gap:6px; margin-top:10px;}
+  .api-row.visible{display:flex;}
+  .api-row input{
+    flex:1;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:0.72rem;
+    padding:9px 10px;
+    border-radius:10px;
+    border:1px solid var(--line);
+    background:#fff;
+  }
+  .api-row button{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:0.72rem;
+    padding:9px 12px;
+    border-radius:10px;
+    border:none;
+    background:var(--marigold);
+    color:var(--ink);
+    cursor:pointer;
+    white-space:nowrap;
+  }
+  .api-status{font-size:0.7rem; color:var(--ink-soft); margin-top:8px; line-height:1.4;}
+  .api-status.err{color:var(--brick);}
+
+  .json-toggle{
+    width:100%;
+    margin-top:18px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:0.72rem;
+    padding:10px;
+    border-radius:12px;
+    border:1px dashed var(--line);
+    background:transparent;
+    color:var(--ink-soft);
+    cursor:pointer;
+  }
+  .json-toggle:hover{border-color:var(--azul);}
+
+  /* ---------- Phone mockup ---------- */
+  .phone-wrap{display:flex; flex-direction:column; align-items:center;}
+  .phone{
+    width:100%;
+    max-width:380px;
+    background:var(--azul-deep);
+    border-radius:44px;
+    padding:14px;
+    box-shadow:0 30px 60px -25px rgba(30,46,34,0.45), 0 2px 0 rgba(255,255,255,0.4) inset;
+  }
+  .screen{
+    background:var(--paper);
+    border-radius:32px;
+    overflow:hidden;
+    min-height:640px;
+    display:flex;
+    flex-direction:column;
+  }
+  .statusbar{
+    display:flex; justify-content:space-between; align-items:center;
+    padding:14px 22px 4px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:0.68rem;
+    color:var(--ink);
+  }
+  .statusbar .icons{display:flex; gap:5px; align-items:center;}
+  .app-header{
+    padding:6px 20px 14px;
+    display:flex; align-items:center; justify-content:space-between;
+  }
+  .app-header .greet b{display:block; font-family:'Fraunces', serif; font-size:1.15rem;}
+  .app-header .greet span{font-size:0.72rem; color:var(--ink-soft);}
+  .avatar-chip{
+    width:38px;height:38px;border-radius:50%;
+    background:#fff; display:flex; align-items:center; justify-content:center;
+    font-size:1.2rem; border:1px solid var(--line);
+  }
+
+  .sections{
+    flex:1;
+    overflow-y:auto;
+    padding:4px 18px 26px;
+    display:flex;
+    flex-direction:column;
+    gap:22px;
+  }
+  .sections::-webkit-scrollbar{width:0;}
+
+  .section{
+    position:relative;
+    animation:rise .5s ease both;
+  }
+  .section:nth-child(1){animation-delay:.02s;}
+  .section:nth-child(2){animation-delay:.10s;}
+  .section:nth-child(3){animation-delay:.18s;}
+  .section:nth-child(4){animation-delay:.26s;}
+  @keyframes rise{
+    from{opacity:0; transform:translateY(10px);}
+    to{opacity:1; transform:translateY(0);}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .section{animation:none;}
+  }
+
+  .sec-head{display:flex; justify-content:space-between; align-items:flex-start; gap:10px; margin-bottom:8px;}
+  .sec-title{font-family:'Fraunces', serif; font-weight:600; font-size:1.02rem; line-height:1.25; margin:0;}
+  .sec-kind{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:0.6rem;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    color:var(--ink-soft);
+    display:block;
+    margin-bottom:3px;
+  }
+  .sec-reason{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:0.68rem;
+    color:var(--ink-soft);
+    line-height:1.5;
+    margin:6px 0 12px;
+    padding-left:10px;
+    border-left:2px solid var(--mist);
+  }
+
+  /* stamp signature */
+  .stamp{
+    position:absolute;
+    top:-6px; right:-4px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:0.56rem;
+    letter-spacing:.04em;
+    text-transform:uppercase;
+    color:var(--azul-deep);
+    border:1.4px dashed var(--azul);
+    border-radius:50%;
+    width:64px; height:64px;
+    display:flex; align-items:center; justify-content:center;
+    text-align:center;
+    transform:rotate(-8deg);
+    background:rgba(255,255,255,0.6);
+    line-height:1.1;
+    padding:4px;
+  }
+  .stamp.type-banner{border-color:var(--marigold); color:#8a5c17;}
+  .stamp.type-promotion{border-color:var(--brick); color:var(--brick);}
+  .stamp.type-reminder{border-color:var(--brick); color:var(--brick);}
+
+  .banner-card{
+    background:var(--azul-deep);
+    color:#fff;
+    border-radius:18px;
+    padding:20px;
+    padding-right:70px;
+  }
+  .banner-card .sec-title{color:#fff; font-size:1.15rem;}
+  .banner-card .sec-reason{color:rgba(255,255,255,0.75); border-left-color:rgba(255,255,255,0.35);}
+  .cta{
+    display:inline-flex; align-items:center; gap:6px;
+    margin-top:10px;
+    background:var(--marigold);
+    color:var(--ink);
+    font-size:0.78rem;
+    font-weight:600;
+    padding:9px 14px;
+    border-radius:100px;
+    text-decoration:none;
+  }
+
+  .rail{
+    display:flex;
+    gap:12px;
+    overflow-x:auto;
+    padding:2px 2px 6px;
+    scroll-snap-type:x proximity;
+  }
+  .rail::-webkit-scrollbar{height:0;}
+  .card{
+    scroll-snap-align:start;
+    flex:0 0 132px;
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:16px;
+    overflow:hidden;
+    display:flex;
+    flex-direction:column;
+  }
+  .icon-tile{display:flex; align-items:center; justify-content:center;}
+  .icon-tile.lg{width:100%; height:96px; font-size:2.3rem;}
+  .icon-tile.sm{width:58px; height:58px; border-radius:10px; font-size:1.5rem; flex-shrink:0;}
+  .card .body{padding:9px 10px 11px;}
+  .card .tag{font-family:'IBM Plex Mono', monospace; font-size:0.56rem; color:var(--azul); text-transform:uppercase;}
+  .card .name{font-size:0.76rem; line-height:1.3; margin:3px 0 6px; min-height:2.5em;}
+  .card .price{font-family:'IBM Plex Mono', monospace; font-size:0.78rem; font-weight:600;}
+
+  .promo-card, .reminder-card{
+    display:flex; gap:12px;
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:16px;
+    padding:12px;
+    align-items:center;
+  }
+  .promo-card .name, .reminder-card .name{font-size:0.82rem; font-weight:600; margin:0 0 2px;}
+  .promo-card .price, .reminder-card .price{font-family:'IBM Plex Mono', monospace; font-size:0.76rem; color:var(--ink-soft);}
+  .mini-cta{
+    margin-left:auto;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:0.64rem;
+    background:var(--ink);
+    color:#fff;
+    padding:7px 10px;
+    border-radius:100px;
+    white-space:nowrap;
+    flex-shrink:0;
+  }
+  .reminder-card{border-color:rgba(177,74,46,0.35); background:rgba(177,74,46,0.05);}
+
+  .tabbar{
+    display:flex; justify-content:space-around;
+    padding:12px 10px 16px;
+    border-top:1px solid var(--line);
+  }
+  .tabbar .dot{width:5px;height:5px;border-radius:50%; background:var(--ink-soft); opacity:.35;}
+  .tabbar .dot.on{background:var(--azul-deep); opacity:1; width:20px; border-radius:4px;}
+
+  /* ---------- JSON drawer ---------- */
+  .json-drawer{
+    max-width:1100px;
+    margin:0 auto;
+    padding:0 24px 60px;
+  }
+  .json-drawer pre{
+    display:none;
+    background:var(--azul-deep);
+    color:#DCE7DF;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:0.74rem;
+    line-height:1.55;
+    padding:22px;
+    border-radius:16px;
+    overflow-x:auto;
+    max-height:420px;
+  }
+  .json-drawer pre.visible{display:block;}
+
+  footer{
+    text-align:center;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:0.7rem;
+    color:var(--ink-soft);
+    padding:0 24px 40px;
+  }
+  footer a{color:var(--azul-deep);}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">
+    <div class="brand-mark">
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M7 10.5c1.1 0 2-1.12 2-2.5S8.1 5.5 7 5.5 5 6.62 5 8s.9 2.5 2 2.5Z" fill="#EFEDE2"/>
+        <path d="M17 10.5c1.1 0 2-1.12 2-2.5S18.1 5.5 17 5.5 15 6.62 15 8s.9 2.5 2 2.5Z" fill="#EFEDE2"/>
+        <path d="M9.5 7C10.33 7 11 6.1 11 5s-.67-2-1.5-2S8 3.9 8 5s.67 2 1.5 2Z" fill="#EFEDE2"/>
+        <path d="M14.5 7c.83 0 1.5-.9 1.5-2s-.67-2-1.5-2-1.5.9-1.5 2 .67 2 1.5 2Z" fill="#EFEDE2"/>
+        <path d="M12 12c-2.9 0-6 1.86-6 4.4 0 1.44 1.2 2.6 2.7 2.6.9 0 1.4-.4 2.1-.4.5 0 .8.4 1.2.4s.7-.4 1.2-.4c.7 0 1.2.4 2.1.4 1.5 0 2.7-1.16 2.7-2.6 0-2.54-3.1-4.4-6-4.4Z" fill="#EFEDE2"/>
+      </svg>
+    </div>
+    <div>
+      <div class="brand-name">PetIQ</div>
+      <div class="brand-sub">Tela de venda montada em tempo real por um agente de IA a partir de dados de analytics do tutor e do pet.</div>
+    </div>
+  </div>
+  <a class="repo-link" href="https://github.com/" target="_blank" rel="noopener">↗ ver backend (Kotlin + Spring AI)</a>
+</div>
+
+<div class="stage">
+
+  <!-- ---------- controls ---------- -->
+  <aside class="panel">
+    <h2>Perfil do tutor</h2>
+    <div class="profile-list" id="profileList"></div>
+
+    <h2>Fonte dos dados</h2>
+    <div class="mode-toggle">
+      <button class="mode-btn active" data-mode="mock" id="btnMock">Mock (offline)</button>
+      <button class="mode-btn" data-mode="api" id="btnApi">BFF real</button>
+    </div>
+    <div class="api-row" id="apiRow">
+      <input id="apiUrl" type="text" value="http://localhost:8080" placeholder="http://localhost:8080">
+      <button id="apiFetch">Buscar</button>
+    </div>
+    <div class="api-status" id="apiStatus"></div>
+
+    <button class="json-toggle" id="jsonToggle">{ } ver JSON gerado pela IA</button>
+  </aside>
+
+  <!-- ---------- phone ---------- -->
+  <div class="phone-wrap">
+    <div class="phone">
+      <div class="screen">
+        <div class="statusbar">
+          <span>9:41</span>
+          <span class="icons">●●●●&nbsp; 5G&nbsp; 100%</span>
+        </div>
+        <div class="app-header">
+          <div class="greet">
+            <b id="greetName">Olá, Marina</b>
+            <span id="greetSub">tela personalizada para o Rex</span>
+          </div>
+          <div class="avatar-chip" id="avatarChip">🐕</div>
+        </div>
+        <div class="sections" id="sections"></div>
+        <div class="tabbar">
+          <span class="dot on"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="json-drawer">
+  <pre id="jsonView"></pre>
+</div>
+
+<footer>
+  frontend estático · consome <span class="mono">GET /screen/{customerId}</span> do BFF, ou usa dados mockados equivalentes para funcionar offline
+</footer>
+
+<script>
+/* ======================================================================
+   Dados mockados — espelham exatamente os mocks do backend (customers.json
+   / products.json), incluindo as MESMAS seções que o agente de IA geraria,
+   para que a demo funcione visualmente sem precisar rodar o Spring Boot.
+   ====================================================================== */
+
+const PRODUCTS = {
+  "racao-filhote-medio-porte": {name:"Ração Filhote Porte Médio 10kg", price:189.90, tag:"Ração"},
+  "racao-adulto-porte-medio": {name:"Ração Adulto Porte Médio 15kg", price:219.90, tag:"Ração"},
+  "racao-adulto-porte-pequeno": {name:"Ração Adulto Porte Pequeno 3kg", price:79.90, tag:"Ração"},
+  "racao-senior-cachorro": {name:"Ração Sênior Cães 7,5kg", price:159.90, tag:"Ração"},
+  "racao-senior-gato": {name:"Ração Sênior Gatos 3kg", price:94.90, tag:"Ração"},
+  "brinquedo-mordedor-01": {name:"Mordedor de Borracha Resistente", price:34.90, tag:"Brinquedo"},
+  "brinquedo-corda-trico": {name:"Corda Trançada para Puxar", price:24.90, tag:"Brinquedo"},
+  "brinquedo-interativo-gato": {name:"Varinha Interativa com Penas", price:29.90, tag:"Brinquedo"},
+  "suplemento-articulacao": {name:"Suplemento para Articulações Cães", price:89.90, tag:"Suplemento"},
+  "suplemento-articulacao-gato": {name:"Suplemento para Articulações Gatos", price:79.90, tag:"Suplemento"},
+  "suplemento-pelagem": {name:"Suplemento Ômega para Pelagem", price:69.90, tag:"Suplemento"},
+  "suplemento-dental": {name:"Petisco Suplemento Dental", price:39.90, tag:"Suplemento"},
+  "areia-higienica-premium": {name:"Areia Higiênica Premium 4kg", price:44.90, tag:"Higiene"},
+  "shampoo-filhote": {name:"Shampoo Neutro para Filhotes", price:29.90, tag:"Higiene"},
+  "cama-ortopedica": {name:"Cama Ortopédica Memory Foam", price:249.90, tag:"Acessório"},
+  "coleira-ajustavel-filhote": {name:"Coleira Ajustável para Filhotes", price:39.90, tag:"Acessório"},
+  "comedouro-lento": {name:"Comedouro Lento Anti-Engasgo", price:59.90, tag:"Acessório"}
+};
+
+/* Ícones + cor de fundo por categoria — evita depender de fotos de banco de
+   imagens genéricas e reforça visualmente a categoria de cada produto. */
+const TAG_META = {
+  "Ração":      {icon:"🥣", bg:"#DCE7FB"},
+  "Brinquedo":  {icon:"🎾", bg:"#FCEBD1"},
+  "Suplemento": {icon:"💊", bg:"#DCEFE6"},
+  "Higiene":    {icon:"🧼", bg:"#E6E1F6"},
+  "Acessório":  {icon:"🐾", bg:"#F2E6D4"},
+  "default":    {icon:"🐾", bg:"#E7ECF6"}
+};
+
+function iconTile(product, sizeClass){
+  const meta = TAG_META[product.tag] || TAG_META.default;
+  return `<div class="icon-tile ${sizeClass}" style="background:${meta.bg}" role="img" aria-label="${product.tag}"><span>${meta.icon}</span></div>`;
+}
+
+const PROFILES = [
+  {id:"cust-001", name:"Marina", pet:"Rex", emoji:"🐕", meta:"Labrador · 1a 2m"},
+  {id:"cust-002", name:"João", pet:"Mimi", emoji:"🐈", meta:"SRD · 8 anos"},
+  {id:"cust-003", name:"Carla", pet:"Thor & Luna", emoji:"🐾", meta:"Bulldog Fr. · Siamês"},
+  {id:"cust-004", name:"Pedro", pet:"Bidu", emoji:"🐕‍🦺", meta:"Poodle · 9 anos"}
+];
+
+const SCREENS = {
+  "cust-001": {
+    customerId:"cust-001", generatedAt:"2026-08-22T14:02:11Z",
+    sections:[
+      {type:"BANNER", title:"Rex está entrando na fase adulta 🐾",
+       reason:"Rex tem 14 meses — passou dos 12 meses que consideramos filhote. A última compra registrada foi ração de filhote, então priorizamos a transição.",
+       productIds:["racao-adulto-porte-medio"], ctaLabel:"Ver ração adulto porte médio"},
+      {type:"CAROUSEL", title:"Hora do Rex descontar energia mordendo algo próprio",
+       reason:"Sinais de navegação recentes: busca por \"mordedor resistente\" (peso 0.9) e visitas à categoria brinquedo (peso 0.8).",
+       productIds:["brinquedo-mordedor-01", "brinquedo-corda-trico"]}
+    ]
+  },
+  "cust-002": {
+    customerId:"cust-002", generatedAt:"2026-08-22T14:03:47Z",
+    sections:[
+      {type:"REMINDER", title:"A areia da Mimi deve estar acabando",
+       reason:"Última compra de areia higiênica em 15/07 — mais de um mês atrás, tempo médio de consumo para esse item.",
+       productIds:["areia-higienica-premium"]},
+      {type:"CAROUSEL", title:"Suporte extra para as articulações da Mimi",
+       reason:"Mimi tem 8 anos (fase sênior) e a ficha de saúde registra sensibilidade articular. O tutor também navegou pela categoria suplemento.",
+       productIds:["suplemento-articulacao-gato", "suplemento-pelagem"]}
+    ]
+  },
+  "cust-003": {
+    customerId:"cust-003", generatedAt:"2026-08-22T14:05:02Z",
+    sections:[
+      {type:"BANNER", title:"Kit de boas-vindas para o Thor 🐶",
+       reason:"Thor tem apenas 3 meses e ainda não há histórico de compras — priorizamos os itens essenciais de filhote.",
+       productIds:["coleira-ajustavel-filhote", "shampoo-filhote", "comedouro-lento"], ctaLabel:"Ver kit filhote"},
+      {type:"PROMOTION", title:"Aquele brinquedo que a Luna quase levou",
+       reason:"Identificamos um carrinho abandonado com peso máximo de relevância (1.0) contendo este item.",
+       productIds:["brinquedo-interativo-gato"], ctaLabel:"Retomar compra"}
+    ]
+  },
+  "cust-004": {
+    customerId:"cust-004", generatedAt:"2026-08-22T14:06:19Z",
+    sections:[
+      {type:"BANNER", title:"Hora de migrar o Bidu para a ração sênior",
+       reason:"Bidu tem 9 anos — acima da faixa que consideramos adulto (até 7 anos) para um Poodle de porte pequeno.",
+       productIds:["racao-senior-cachorro"], ctaLabel:"Ver ração sênior"},
+      {type:"CAROUSEL", title:"Conforto para as articulações e dentes do Bidu",
+       reason:"Ficha de saúde indica sensibilidade articular e dentária. O tutor também buscou \"suplemento articulação cachorro idoso\".",
+       productIds:["suplemento-articulacao", "suplemento-dental", "cama-ortopedica"]},
+      {type:"REMINDER", title:"A última ração do Bidu foi comprada há 4 meses",
+       reason:"Histórico indica compra de ração adulto porte pequeno em 20/04 — pode estar acabando.",
+       productIds:["racao-senior-cachorro"]}
+    ]
+  }
+};
+
+/* ====================================================================== */
+
+let currentMode = "mock";
+let currentProfileId = "cust-001";
+
+const stampLabel = {
+  BANNER: "match de perfil",
+  CAROUSEL: "recomendado",
+  PROMOTION: "carrinho quente",
+  REMINDER: "recompra"
+};
+
+function money(v){
+  return "R$ " + v.toFixed(2).replace(".", ",");
+}
+
+function renderProfiles(){
+  const list = document.getElementById("profileList");
+  list.innerHTML = "";
+  PROFILES.forEach(p => {
+    const btn = document.createElement("button");
+    btn.className = "profile-btn" + (p.id === currentProfileId ? " active" : "");
+    btn.innerHTML = `
+      <span class="emoji">${p.emoji}</span>
+      <span class="who"><b>${p.name}</b><span>${p.pet} · ${p.meta}</span></span>
+    `;
+    btn.addEventListener("click", () => selectProfile(p.id));
+    list.appendChild(btn);
+  });
+}
+
+function selectProfile(id){
+  currentProfileId = id;
+  renderProfiles();
+  if (currentMode === "mock") {
+    renderScreen(SCREENS[id]);
+  } else {
+    fetchFromApi();
+  }
+}
+
+function sectionHtml(section){
+  const kindLabel = {BANNER:"destaque", CAROUSEL:"carrossel", PROMOTION:"promoção", REMINDER:"lembrete"}[section.type] || section.type;
+  const stampClass = "type-" + section.type.toLowerCase();
+  const stampText = stampLabel[section.type] || "IA";
+
+  let body = "";
+  const prods = (section.productIds || []).map(id => PRODUCTS[id]).filter(Boolean);
+
+  if (section.type === "BANNER") {
+    body = `
+      <div class="banner-card">
+        <span class="stamp ${stampClass}">🐾 ${stampText}</span>
+        <span class="sec-kind">${kindLabel}</span>
+        <p class="sec-title">${section.title}</p>
+        <p class="sec-reason">${section.reason}</p>
+        ${section.ctaLabel ? `<a class="cta" href="#">${section.ctaLabel} →</a>` : ""}
+      </div>`;
+    return `<div class="section">${body}</div>`;
+  }
+
+  if (section.type === "CAROUSEL") {
+    const cards = prods.map(p => `
+      <div class="card">
+        ${iconTile(p, "lg")}
+        <div class="body">
+          <span class="tag">${p.tag}</span>
+          <p class="name">${p.name}</p>
+          <span class="price">${money(p.price)}</span>
+        </div>
+      </div>`).join("");
+    body = `
+      <span class="stamp ${stampClass}">🐾 ${stampText}</span>
+      <span class="sec-kind">${kindLabel}</span>
+      <p class="sec-title">${section.title}</p>
+      <p class="sec-reason">${section.reason}</p>
+      <div class="rail">${cards}</div>`;
+    return `<div class="section">${body}</div>`;
+  }
+
+  // PROMOTION / REMINDER — single item row
+  const p = prods[0];
+  const rowClass = section.type === "REMINDER" ? "reminder-card" : "promo-card";
+  body = `
+    <span class="stamp ${stampClass}">🐾 ${stampText}</span>
+    <span class="sec-kind">${kindLabel}</span>
+    <p class="sec-title">${section.title}</p>
+    <p class="sec-reason">${section.reason}</p>
+    ${p ? `
+    <div class="${rowClass}">
+      ${iconTile(p, "sm")}
+      <div>
+        <p class="name">${p.name}</p>
+        <span class="price">${money(p.price)}</span>
+      </div>
+      <span class="mini-cta">${section.ctaLabel || "ver"}</span>
+    </div>` : ""}`;
+  return `<div class="section">${body}</div>`;
+}
+
+function renderScreen(screen){
+  const container = document.getElementById("sections");
+  if (!screen || !screen.sections) {
+    container.innerHTML = `<p class="mono" style="font-size:.78rem;color:var(--ink-soft)">Sem dados para exibir.</p>`;
+    return;
+  }
+  container.innerHTML = screen.sections.map(sectionHtml).join("");
+
+  const profile = PROFILES.find(p => p.id === (screen.customerId || currentProfileId));
+  if (profile) {
+    document.getElementById("greetName").textContent = "Olá, " + profile.name;
+    document.getElementById("greetSub").textContent = "tela personalizada para " + profile.pet;
+    document.getElementById("avatarChip").textContent = profile.emoji;
+  }
+
+  document.getElementById("jsonView").textContent = JSON.stringify(screen, null, 2);
+}
+
+/* ---------- mode switching ---------- */
+document.getElementById("btnMock").addEventListener("click", () => setMode("mock"));
+document.getElementById("btnApi").addEventListener("click", () => setMode("api"));
+
+function setMode(mode){
+  currentMode = mode;
+  document.getElementById("btnMock").classList.toggle("active", mode === "mock");
+  document.getElementById("btnApi").classList.toggle("active", mode === "api");
+  document.getElementById("apiRow").classList.toggle("visible", mode === "api");
+  document.getElementById("apiStatus").textContent = "";
+  document.getElementById("apiStatus").classList.remove("err");
+
+  if (mode === "mock") {
+    renderScreen(SCREENS[currentProfileId]);
+  } else {
+    fetchFromApi();
+  }
+}
+
+document.getElementById("apiFetch").addEventListener("click", fetchFromApi);
+
+async function fetchFromApi(){
+  const base = document.getElementById("apiUrl").value.replace(/\/$/, "");
+  const status = document.getElementById("apiStatus");
+  status.classList.remove("err");
+  status.textContent = "Consultando o agente de IA via " + base + " ...";
+  try {
+    const res = await fetch(base + "/screen/" + currentProfileId);
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const data = await res.json();
+    renderScreen(data);
+    status.textContent = "Tela gerada pelo agente em " + (data.generatedAt || "agora") + ".";
+  } catch (err) {
+    status.textContent = "Não foi possível conectar ao BFF (" + err.message + "). Exibindo dados mockados.";
+    status.classList.add("err");
+    renderScreen(SCREENS[currentProfileId]);
+  }
+}
+
+/* ---------- JSON drawer ---------- */
+document.getElementById("jsonToggle").addEventListener("click", () => {
+  const pre = document.getElementById("jsonView");
+  pre.classList.toggle("visible");
+  document.getElementById("jsonToggle").textContent = pre.classList.contains("visible")
+    ? "{ } ocultar JSON"
+    : "{ } ver JSON gerado pela IA";
+  if (pre.classList.contains("visible")) {
+    pre.scrollIntoView({behavior:"smooth", block:"nearest"});
+  }
+});
+
+/* ---------- init ---------- */
+renderProfiles();
+renderScreen(SCREENS[currentProfileId]);
+</script>
+</body>
+</html>
