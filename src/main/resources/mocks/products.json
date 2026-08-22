@@ -1,0 +1,27 @@
+[
+  { "id": "racao-filhote-medio-porte", "name": "Ração Filhote Porte Médio 10kg", "category": "racao", "species": ["dog"], "lifeStage": ["filhote"], "price": 189.90, "tags": ["porte_medio"], "imageUrl": "https://picsum.photos/seed/racao1/300/300" },
+  { "id": "racao-adulto-porte-medio", "name": "Ração Adulto Porte Médio 15kg", "category": "racao", "species": ["dog"], "lifeStage": ["adulto"], "price": 219.90, "tags": ["porte_medio"], "imageUrl": "https://picsum.photos/seed/racao2/300/300" },
+  { "id": "racao-adulto-porte-pequeno", "name": "Ração Adulto Porte Pequeno 3kg", "category": "racao", "species": ["dog"], "lifeStage": ["adulto"], "price": 79.90, "tags": ["porte_pequeno"], "imageUrl": "https://picsum.photos/seed/racao3/300/300" },
+  { "id": "racao-senior-cachorro", "name": "Ração Sênior Cães 7,5kg", "category": "racao", "species": ["dog"], "lifeStage": ["senior"], "price": 159.90, "tags": ["senior"], "imageUrl": "https://picsum.photos/seed/racao4/300/300" },
+  { "id": "racao-filhote-gato", "name": "Ração Filhote Gatos 3kg", "category": "racao", "species": ["cat"], "lifeStage": ["filhote"], "price": 99.90, "tags": [], "imageUrl": "https://picsum.photos/seed/racao5/300/300" },
+  { "id": "racao-adulto-gato", "name": "Ração Adulto Gatos 3kg", "category": "racao", "species": ["cat"], "lifeStage": ["adulto"], "price": 89.90, "tags": [], "imageUrl": "https://picsum.photos/seed/racao6/300/300" },
+  { "id": "racao-senior-gato", "name": "Ração Sênior Gatos 3kg", "category": "racao", "species": ["cat"], "lifeStage": ["senior"], "price": 94.90, "tags": ["senior"], "imageUrl": "https://picsum.photos/seed/racao7/300/300" },
+
+  { "id": "brinquedo-mordedor-01", "name": "Mordedor de Borracha Resistente", "category": "brinquedo", "species": ["dog"], "lifeStage": ["filhote", "adulto"], "price": 34.90, "tags": ["mordedor", "resistente"], "imageUrl": "https://picsum.photos/seed/brinq1/300/300" },
+  { "id": "brinquedo-corda-trico", "name": "Corda Trançada para Puxar", "category": "brinquedo", "species": ["dog"], "lifeStage": ["filhote", "adulto"], "price": 24.90, "tags": ["mordedor"], "imageUrl": "https://picsum.photos/seed/brinq2/300/300" },
+  { "id": "brinquedo-interativo-gato", "name": "Varinha Interativa com Penas", "category": "brinquedo", "species": ["cat"], "lifeStage": ["filhote", "adulto", "senior"], "price": 29.90, "tags": ["interativo"], "imageUrl": "https://picsum.photos/seed/brinq3/300/300" },
+  { "id": "brinquedo-arranhador-gato", "name": "Arranhador Torre com Bolinha", "category": "brinquedo", "species": ["cat"], "lifeStage": ["filhote", "adulto"], "price": 149.90, "tags": [], "imageUrl": "https://picsum.photos/seed/brinq4/300/300" },
+
+  { "id": "suplemento-articulacao", "name": "Suplemento para Articulações Cães", "category": "suplemento", "species": ["dog"], "lifeStage": ["adulto", "senior"], "price": 89.90, "tags": ["articulacao"], "imageUrl": "https://picsum.photos/seed/supl1/300/300" },
+  { "id": "suplemento-articulacao-gato", "name": "Suplemento para Articulações Gatos", "category": "suplemento", "species": ["cat"], "lifeStage": ["adulto", "senior"], "price": 79.90, "tags": ["articulacao"], "imageUrl": "https://picsum.photos/seed/supl2/300/300" },
+  { "id": "suplemento-pelagem", "name": "Suplemento Ômega para Pelagem", "category": "suplemento", "species": ["dog", "cat"], "lifeStage": ["adulto", "senior"], "price": 69.90, "tags": ["pelagem"], "imageUrl": "https://picsum.photos/seed/supl3/300/300" },
+  { "id": "suplemento-dental", "name": "Petisco Suplemento Dental", "category": "suplemento", "species": ["dog"], "lifeStage": ["adulto", "senior"], "price": 39.90, "tags": ["dental"], "imageUrl": "https://picsum.photos/seed/supl4/300/300" },
+
+  { "id": "areia-higienica-premium", "name": "Areia Higiênica Premium 4kg", "category": "higiene", "species": ["cat"], "lifeStage": ["filhote", "adulto", "senior"], "price": 44.90, "tags": [], "imageUrl": "https://picsum.photos/seed/hig1/300/300" },
+  { "id": "shampoo-filhote", "name": "Shampoo Neutro para Filhotes", "category": "higiene", "species": ["dog", "cat"], "lifeStage": ["filhote"], "price": 29.90, "tags": [], "imageUrl": "https://picsum.photos/seed/hig2/300/300" },
+  { "id": "tapete-higienico", "name": "Tapete Higiênico Super Absorvente (30un)", "category": "higiene", "species": ["dog"], "lifeStage": ["filhote"], "price": 54.90, "tags": [], "imageUrl": "https://picsum.photos/seed/hig3/300/300" },
+
+  { "id": "cama-ortopedica", "name": "Cama Ortopédica Memory Foam", "category": "acessorio", "species": ["dog", "cat"], "lifeStage": ["senior"], "price": 249.90, "tags": ["conforto", "articulacao"], "imageUrl": "https://picsum.photos/seed/acc1/300/300" },
+  { "id": "coleira-ajustavel-filhote", "name": "Coleira Ajustável para Filhotes", "category": "acessorio", "species": ["dog"], "lifeStage": ["filhote"], "price": 39.90, "tags": [], "imageUrl": "https://picsum.photos/seed/acc2/300/300" },
+  { "id": "comedouro-lento", "name": "Comedouro Lento Anti-Engasgo", "category": "acessorio", "species": ["dog", "cat"], "lifeStage": ["filhote", "adulto"], "price": 59.90, "tags": [], "imageUrl": "https://picsum.photos/seed/acc3/300/300" }
+]
